@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABC Pharmacy Medicine Tracker</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; background: #fff; color: #222; }
+        td { color: inherit; }
+        table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background: #f4f4f4; }
+        tr.red-bg { background: #8b0000; color: #ffffff; }
+        tr.yellow-bg { background: #ffd700; color: #1a1a1a; }
+        .search-bar { margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <h1>ABC Pharmacy Medicine Tracker</h1>
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search by medicine name...">
+        <button onclick="fetchMedicines()">Search</button>
+    </div>
+    <table id="medicineTable">
+        <thead>
+            <tr>
+                <th>Full Name</th>
+                <th>Expiry Date</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Brand</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+    <h2>Add Medicine</h2>
+    <form id="addMedicineForm">
+        <input type="text" name="FullName" placeholder="Full Name" required>
+        <input type="text" name="Notes" placeholder="Notes">
+        <input type="date" name="ExpiryDate" required>
+        <input type="number" name="Quantity" placeholder="Quantity" required>
+        <input type="number" step="0.01" name="Price" placeholder="Price" required>
+        <input type="text" name="Brand" placeholder="Brand" required>
+        <button type="submit">Add Medicine</button>
+    </form>
+    <script>
+        var medicineUrl = '/api/Medicine';
+
+        function rowClass(med) {
+            if (med.quantity < 10) return 'yellow-bg';
+            var expiry = new Date(med.expiryDate);
+            var daysLeft = (expiry - new Date()) / (1000 * 60 * 60 * 24);
+            if (daysLeft < 30) return 'red-bg';
+            return '';
+        }
+
+        function renderMedicines(medicines) {
+            var tbody = document.querySelector('#medicineTable tbody');
+            tbody.innerHTML = '';
+            for (var i = 0; i < medicines.length; i++) {
+                var med = medicines[i];
+                var tr = document.createElement('tr');
+                tr.className = rowClass(med);
+                var dateStr = med.expiryDate.split('T')[0];
+                tr.innerHTML = '<td>' + med.fullName + '</td><td>' + dateStr + '</td><td>'
+                    + med.quantity + '</td><td>' + med.price.toFixed(2) + '</td><td>' + med.brand + '</td>';
+                tbody.appendChild(tr);
+            }
+        }
+
+        async function fetchMedicines() {
+            var search = document.getElementById('searchInput').value.trim();
+            var url = medicineUrl;
+            if (search) {
+                url = medicineUrl + '/' + encodeURIComponent(search);
+            }
+            try {
+                var res = await fetch(url);
+                if (!res.ok) {
+                    alert('Could not load medicines');
+                    return;
+                }
+                var data = await res.json();
+                if (!Array.isArray(data)) {
+                    data = [data];
+                }
+                renderMedicines(data);
+            } catch (err) {
+                alert('Could not load medicines');
+            }
+        }
+
+        document.getElementById('addMedicineForm').onsubmit = async function(e) {
+            e.preventDefault();
+            var form = e.target;
+            var med = {
+                fullName: form.FullName.value,
+                notes: form.Notes.value,
+                expiryDate: form.ExpiryDate.value,
+                quantity: parseInt(form.Quantity.value),
+                price: parseFloat(form.Price.value),
+                brand: form.Brand.value
+            };
+            try {
+                var res = await fetch(medicineUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(med)
+                });
+                if (!res.ok) {
+                    alert('Could not save medicine');
+                    return;
+                }
+                form.reset();
+                fetchMedicines();
+            } catch (err) {
+                alert('Could not save medicine');
+            }
+        };
+
+        fetchMedicines();
+    </script>
+</body>
+</html>

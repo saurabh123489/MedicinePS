@@ -1,0 +1,50 @@
+[
+  {
+    "FullName": "bit1",
+    "Notes": "gg",
+    "ExpiryDate": "2026-04-27T00:00:00",
+    "Quantity": 6,
+    "Price": 6.0,
+    "Brand": "bit1"
+  },
+  {
+    "FullName": "bit2",
+    "Notes": "",
+    "ExpiryDate": "2026-04-28T00:00:00",
+    "Quantity": 55,
+    "Price": 55.0,
+    "Brand": "bit2"
+  },
+  {
+    "FullName": "stock check",
+    "Notes": "stock check",
+    "ExpiryDate": "2026-04-26T00:00:00",
+    "Quantity": 1,
+    "Price": 1.0,
+    "Brand": "1"
+  },
+  {
+    "FullName": "stock chekc ",
+    "Notes": "1",
+    "ExpiryDate": "2026-01-13T00:00:00",
+    "Quantity": 1,
+    "Price": 11.0,
+    "Brand": "1"
+  },
+  {
+    "FullName": "dsad",
+    "Notes": "da",
+    "ExpiryDate": "2026-03-30T00:00:00",
+    "Quantity": 33,
+    "Price": 332.0,
+    "Brand": "33"
+  },
+  {
+    "FullName": "pantop",
+    "Notes": "pantop",
+    "ExpiryDate": "2026-07-28T00:00:00",
+    "Quantity": 121,
+    "Price": 121.0,
+    "Brand": "pantop"
+  }
+]
